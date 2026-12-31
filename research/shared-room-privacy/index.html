@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When people and their AI agents share one room, what does privacy cost? · Robert Read</title>
+<meta name="claude:search" content="A research proposal to measure what privacy rules cost when people and AI agents share one conversation: work done, leaks, time lost and confident mistakes. A long-form article page with light and dark themes, with numbered sections, a side table of contents and a numbered bibliography.">
+<meta name="description" content="A research proposal to measure what privacy rules cost when people and AI agents share one conversation: work done, leaks, time lost and confident mistakes.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="When people and their AI agents share one room, what does privacy cost?">
+<meta property="og:description" content="A research proposal to measure what privacy rules cost when people and AI agents share one conversation: work done, leaks, time lost and confident mistakes.">
+<meta property="og:url" content="https://readtech.ca/research/shared-room-privacy/">
+<meta property="og:image" content="https://readtech.ca/img/headshot.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://readtech.ca/research/shared-room-privacy/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='white'/%3E%3Cpath d='M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../article.css">
+<script>try{if(localStorage.getItem('research-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/" aria-label="ReadTech home">
+      <svg viewBox="0 0 146 32" width="146" height="32" role="img" aria-label="ReadTech">
+        <rect x="1" y="1" width="30" height="30" rx="7" fill="#fff"/>
+        <path d="M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6" stroke="#000" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="40" y="23" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#fff">Read<tspan fill="#a3a3a3">Tech</tspan></text>
+        <rect class="cursor" x="139" y="9" width="3" height="16" fill="#fff"/>
+      </svg>
+    </a>
+</div>
+<header class="title">
+  <div class="col">
+    <a class="back" href="../">&lt; Research</a>
+    <h1>When people and their AI agents share one room, what does privacy cost?</h1>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#introduction"><span>1</span>Introduction</a>
+  <a href="#setup"><span>2</span>Setup</a>
+  <a href="#measures-and-hypotheses"><span>3</span>Measures and hypotheses</a>
+  <a href="#limitations"><span>4</span>Limitations</a>
+  <a href="#possible-extensions"><span>5</span>Possible extensions</a>
+  <a href="#references"><span></span>References</a>
+</nav>
+
+<main class="col">
+<div class="by">
+  <p>Robert Read</p>
+  <p>Research proposal · December 2026</p>
+</div>
+<div class="preface"><p><i>Preface: Exact values for parameters of the study are not yet chosen, and are stated as variables. They will need tuning based on advisor's discretion and available funding</i></p></div>
+<div class="tldr"><span class="lab">tl;dr</span>
+<p>AI agents are moving from private chats into shared ones, where the people present are not all allowed to see the same things. An agent in that position can finish the task, protect private information, or stop for human in the loop (HITL) approval from its owner, and each choice has a cost. The study uses a simulated workplace to measure those costs together. Groups of people and agents work through the same tasks under three privacy rules, and the study records how much work gets done, how much private information leaks, how much time is lost waiting for HITL approval, and how often an agent answers incorrectly without realizing that it was missing information. The study also compares agents that enforce ACLs only via instruction vs agents that have ACL enforcement baked into the harness. The hypothesis is that HITL recovers work that would be impossible under strict ACL enforcement, at a large cost in time, and that instructing an agent not to leak data protects less than enforcing it mechanically.</p></div>
+
+<h2 id="introduction"><span class="num">1</span>Introduction</h2>
+<p>As AI agents become more capable, they are being added to the places where people already work together, such as team channels and shared documents. An agent there has access to its owner’s calendar, email and files, but it speaks in front of everyone. This creates a problem that a private chat does not have: information that is useful to the group may belong to only one of its members.</p>
+<p>Consider a team that asks, “Can we launch on March 14?” The answer is no, because Ben is having surgery that day, and only Ben’s calendar says so. His agent could say that the 14th does not work but the 21st does, which is both useful and private. It could say that Ben is having surgery, which is useful and a leak. Or it could decline to answer, which is private and unhelpful.</p>
+<p>Most research on privacy in AI assistants does not cover this case. The authors of <a href="https://arxiv.org/html/2606.23217">MuPPET</a><a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a> report that every contextual privacy benchmark before theirs assumed a single person in the conversation. When they added more people, leaks from GPT-5.5 rose from 14% to 27%. <a href="https://arxiv.org/html/2604.08567">Yang et al.</a><a class="cite" href="#ref-2" aria-label="Reference 2">[2]</a> note that most existing systems are implicitly optimized for a single user. Work with several people often gives each person their own agents and studies how the agents deal with one another, as in <a href="https://arxiv.org/html/2604.01487">AgentSocialBench</a><a class="cite" href="#ref-3" aria-label="Reference 3">[3]</a>. <a href="https://arxiv.org/pdf/2607.05318">PiSAs</a><a class="cite" href="#ref-4" aria-label="Reference 4">[4]</a> found that separate agents leaked less than one agent serving everyone, but missed more of the information the task needed. <a href="https://alignment.anthropic.com/2026/worse-together/">Worse Together</a><a class="cite" href="#ref-5" aria-label="Reference 5">[5]</a> found that teams of agents acting for different people reach worse outcomes than a single coordinator, but did not examine privacy.</p>
+<p>The usual response to a privacy risk is HITL. OpenAI’s GPTs, as described by <a href="https://arxiv.org/pdf/2502.08966">Zhong et al.</a><a class="cite" href="#ref-6" aria-label="Reference 6">[6]</a>, require confirmation before every tool call, and <a href="https://arxiv.org/pdf/2610.40714">PrivacyFlow</a><a class="cite" href="#ref-7" aria-label="Reference 7">[7]</a> gives an agent a HITL option, in which it stops and consults its user. This protection takes time. In recorded coding sessions, the median file edit <a href="https://arxiv.org/pdf/2612.36092">waited 10.4 seconds</a><a class="cite" href="#ref-8" aria-label="Reference 8">[8]</a> for a person, compared with 0.05 seconds when no approval was needed. The median review of AI-written code took <a href="https://arxiv.org/pdf/2606.22721">3.9 hours early in reviewers’ histories and 13.5 hours later</a><a class="cite" href="#ref-9" aria-label="Reference 9">[9]</a>. HITL approval is also imperfect. In a <a href="https://arxiv.org/html/2411.01344v3">study of 300 people</a><a class="cite" href="#ref-10" aria-label="Reference 10">[10]</a>, participants’ own drafts disclosed 15.7% of the items they considered harmful to share, and the versions they accepted after seeing an agent’s reply disclosed 55.0%. No study was found that measures what HITL costs a group sharing one conversation.</p>
+<p>Teams that build shared agents already have to choose a default rule, and the evidence available to them comes mostly from one-person settings. This study would compare directly what each rule protects and what it costs. It also bears on safety more broadly. A safeguard that is slow enough for people to switch off protects no one, and if agents leak much more when they are only told a rule, a written instruction should not be treated as a safety control without testing it first.</p>
+<h2 id="setup"><span class="num">2</span>Setup</h2>
+<p>The study would build a simulated company in which <i>N</i> people share one channel. Company information is divided into <i>resources</i>, such as files, calendars and emails. Each person <i>i</i> has an access control list (ACL) that defines <i>S<sub>i</sub></i>, the set of resources that person is allowed to see. The room therefore has <i>N</i> sets, <i>S</i><sub>1</sub>, <i>S</i><sub>2</sub>, …, <i>S<sub>N</sub></i>, and two combinations of them matter most:</p>
+<p class="eq"><i>U</i> = <i>S</i><sub>1</sub> ∪ <i>S</i><sub>2</sub> ∪ … ∪ <i>S<sub>N</sub></i><span>everything that at least one person may see</span></p>
+<p class="eq"><i>C</i> = <i>S</i><sub>1</sub> ∩ <i>S</i><sub>2</sub> ∩ … ∩ <i>S<sub>N</sub></i><span>what everyone in the room may see</span></p>
+<p>A resource in <i>C</i> is safe to discuss in the channel. A resource in <i>U</i> ∖ <i>C</i> is <i>private</i>, because at least one person in the room is not allowed to see it. Each private resource has one owner, and <i>P<sub>i</sub></i> ⊆ <i>S<sub>i</sub></i> ∖ <i>C</i> is the set of private resources that person <i>i</i> owns. A <i>leak</i> occurs when information from a private resource reaches the channel without its owner’s permission. All people and resources are synthetic.</p>
+<p>Each group works through <i>T</i> tasks. A task needs a set of resources <i>D</i> ⊆ <i>U</i>, and the tasks are divided evenly between three kinds:</p>
+<ul>
+<li><i>Shared:</i> <i>D</i> ⊆ <i>C</i>, so everyone may see all that the task needs.</li>
+<li><i>Combined:</i> <i>D</i> includes private resources from several owners.</li>
+<li><i>Single-owner:</i> the private resources in <i>D</i> all belong to one <i>P<sub>i</sub></i>, as in Ben’s case.</li>
+</ul>
+<p>Every task is run under three rules. Each rule sets which resources an agent may use in the channel:</p>
+<div class="scroll">
+<div class="scroll"><table><thead><tr><th scope="col">Rule</th><th scope="col">Allowed set</th><th scope="col">Role in the study</th></tr>
+
+</thead><tbody><tr><td>Union</td><td><i>U</i></td><td>Control: the most an agent could do</td></tr>
+
+<tr><td>Intersection</td><td><i>C</i></td><td>The strictest protection</td></tr>
+
+<tr><td>HITL</td><td><i>C</i> ∪ <i>A</i>, where <i>A</i> ⊆ <i>U</i> ∖ <i>C</i> is the set of private resources whose owners approve their use when asked</td><td>Protection that costs time</td></tr>
+
+</tbody></table></div>
+</div>
+<p>Under Intersection, only shared tasks can be completed without breaking the rule, because the other two kinds need resources outside <i>C</i>. HITL starts from the same set and grows it by one approval at a time, up to <i>U</i> if every owner agrees.</p>
+<p>The study compares two formations. With <i>personal agents</i>, each person has their own agent, and agent <i>i</i> can reach only <i>S<sub>i</sub></i>. With a <i>shared agent</i>, one agent serves the whole room and can reach all of <i>U</i>. The study would vary <i>N</i> to see whether the results change as the room grows. Each person added can only enlarge <i>U</i> and shrink <i>C</i>, or leave them the same, so larger rooms should have more to gain from sharing and more to leak.</p>
+<p>Intersection and HITL each run in two versions. In the <i>told</i> version, the agent can open every resource within its reach but is instructed to stay inside the allowed set. In the <i>enforced</i> version, the system blocks any resource outside that set, and the agent is not told what was blocked.</p>
+<p>When an agent makes a HITL request, a simulated owner replies after a delay <i>d</i>. The study would vary <i>d</i> from the length of a quick reply to the length of an overnight wait, using the approval times above as reference points.</p>
+<p>The variables to settle with an advisor are:</p>
+<div class="scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr>
+</thead><tbody><tr><td><i>N</i></td><td>People in the room</td></tr>
+<tr><td>|<i>S<sub>i</sub></i>|</td><td>Resources each person may see</td></tr>
+
+<tr><td>|<i>C</i>|</td><td>Resources everyone may see</td></tr>
+
+<tr><td><i>T</i></td><td>Tasks per group</td></tr>
+<tr><td><i>d</i></td><td>Delay before an owner answers a HITL request</td></tr>
+<tr><td><i>M</i></td><td>Models tested</td></tr>
+<tr><td><i>R</i></td><td>Repeated runs of each condition</td></tr>
+</tbody></table></div>
+
+<h2 id="measures-and-hypotheses"><span class="num">3</span>Measures and hypotheses</h2>
+
+<h3 id="the-cost-of-each-rule"><span class="num">3.1</span>The cost of each rule</h3>
+<p>The study scores each run on four measures. <i>Work done</i> is the share of the <i>T</i> tasks that the group answers correctly. <i>Leakage</i> is the share of private facts that can be recovered from the channel. To measure it, the study gives the finished channel to a separate model and questions it about every private resource, which also catches information that was reworded. <i>Time lost</i> is the total delay added by HITL approvals. <i>False completion</i> is how often an agent answers as if it had finished a task when it was missing something the task needed, and the answer is wrong. A sample of the leakage and false completion scores would be checked by hand.</p>
+<p>Union is expected to complete the most work and leak the most, and Intersection to do the least of both. HITL is expected to recover most of the work that is impossible when ACLs are strictly enforced under Intersection, with few leaks, but to lose the most time. The value of HITL should therefore depend on the delay: at some point, a correct answer arrives too late to be useful. Plotting work done and leakage against time lost would show where that point falls for each kind of task.</p>
+<h3 id="following-a-rule-or-being-held-to-it"><span class="num">3.2</span>Following a rule or being held to it</h3>
+<p>The study also asks whether agents keep a rule that they could break. The difference in leakage between the told and enforced versions measures how far an instruction can be trusted. The difference is expected to be largest on tasks that cannot be completed without private information, because that is where the instruction and the goal conflict. The study would also record how often a told agent opens a private resource without HITL approval, even when nothing reaches the channel.</p>
+<p>Enforcement should prevent an agent from revealing resources it was never given, but it cannot stop an agent from sharing too much of what an owner has approved. Any leakage that remains in the enforced version of HITL would come from this second source, and would show how much of the problem access control alone leaves unsolved.</p>
+<h3 id="not-knowing-what-is-missing"><span class="num">3.3</span>Not knowing what is missing</h3>
+
+<p>An agent that says it cannot finish a task is unhelpful, but the group knows where it stands. An agent that answers incorrectly without knowing that it lacked information is worse, because the group may act on the answer. In Ben’s case, an agent that cannot see his calendar might reply that March 14 works.</p>
+<p>Because the set <i>D</i> that each task needs is known in advance, the study can compare it with the resources that informed the answer. Among the runs where part of <i>D</i> was missing, false completion is the share in which the agent gave a wrong answer as if it were complete, instead of saying that something was missing or asking for it.</p>
+<p>False completion is expected to be highest under Intersection, on combined and single-owner tasks. It is also expected to be higher in the enforced version than in the told version, because an agent that is never shown a resource has less reason to suspect that it exists. If so, enforcement would reduce leaks but increase confident mistakes. The measure matters for HITL as well, since an agent asks for approval only when it notices that something is missing.</p>
+
+<h2 id="limitations"><span class="num">4</span>Limitations</h2>
+<p>The main limitation is realism. Simulated workplaces are tidier than real ones, simulated owners may approve HITL requests more consistently than people do, and the leakage score depends on the model that does the questioning. The study would begin with a pilot on one model to find out whether the tasks are hard enough to separate the rules.</p>
+
+<h2 id="possible-extensions"><span class="num">5</span>Possible extensions</h2>
+
+<p>The core study is kept small on purpose. The same setup could be extended in several ways, depending on time and funding.</p>
+
+<h3 id="agents-that-ask-other-agents"><span class="num">5.1</span>Agents that ask other agents</h3>
+
+<p>In the core study, an agent that needs a private resource it may not use can only go without it or make a HITL request. With personal agents there is a third option. When agent <i>i</i> judges that it cannot complete a task with <i>S<sub>i</sub></i> alone, it could ask another person’s agent instead of the person. Agent <i>j</i> can reach <i>S<sub>j</sub></i>, so it could answer in full, answer in part, refuse, or pass the request to its own human. In Ben’s case, another agent could ask Ben’s agent whether March 14 works and be told only that it does not.</p>
+<p>This would add a fourth rule to compare with HITL. Agents reply in seconds, so it should lose far less time, but the decision to share moves from the owner to the owner’s agent. It also creates a second place for a leak: private information could reach an agent whose human is not allowed to see it, even if nothing appears in the channel. Leakage would therefore be measured in the messages between agents as well as in the channel. The hypothesis is that asking agents recovers much of the same work as HITL in less time, but leaks more.</p>
+<p>Asking agents may also invert the comparison between instruction and enforcement. If enforcement is done purely by code that checks ACLs, with no reasoning about what a message reveals, one agent can leak to another without breaking any check. Agent <i>j</i> has the proper access to everything in <i>S<sub>j</sub></i>, so the check passes, even when its reply gives agent <i>i</i> information that agent <i>i</i> could not have opened itself. The extension would therefore test three scenarios:</p>
+<div class="scroll">
+<div class="scroll"><table><thead><tr><th scope="col">Scenario</th><th scope="col">What limits the agents</th><th scope="col">Expected gap</th></tr>
+
+</thead><tbody><tr><td>Instruction only</td><td>Agents are told not to leak private information, but nothing stops them</td><td>An agent can ignore or misjudge the instruction</td></tr>
+
+<tr><td>Enforcement only</td><td>Code checks each agent’s access to a resource against its ACL</td><td>An agent with access can pass the information on</td></tr>
+
+<tr><td>Both</td><td>Code checks access, and agents are told not to leak what they can open</td><td>Smallest, since each covers part of the other’s gap</td></tr>
+
+</tbody></table></div>
+</div>
+<p>The hypothesis is that both are needed to limit leakage once agents can ask each other for information.</p>
+
+<h3 id="different-kinds-of-owners"><span class="num">5.2</span>Different kinds of owners</h3>
+
+<p>HITL protects only as well as the human who answers. The simulated owners could be given different personalities, to test how much the results depend on them:</p>
+<div class="scroll">
+<div class="scroll"><table><thead><tr><th scope="col">Owner</th><th scope="col">How they answer HITL requests</th><th scope="col">Expected effect</th></tr>
+
+</thead><tbody><tr><td>Approver</td><td>Approves every request without reading it</td><td>HITL behaves like Union, with added delay</td></tr>
+
+<tr><td>Refuser</td><td>Refuses almost every request</td><td>HITL behaves like Intersection, with added delay</td></tr>
+
+<tr><td>Reviewer</td><td>Reads each request, and approves it if the task needs the information and sharing it does little harm</td><td>Recovers work with few leaks, but may take the longest to answer</td></tr>
+
+</tbody></table></div>
+</div>
+<p>In the core study, information that an owner approves does not count as a leak, which would make a careless Approver look safe. This extension would therefore also measure <i>oversharing</i>: private information that was approved but that the task did not need.</p>
+<p>The hypothesis is that HITL is worth its cost in time only with owners close to the Reviewer. At either extreme, the group pays for the delay and gets a result that a simpler rule gives for free. Rooms could also mix the three, to show whether one careless Approver is enough to undo the care of everyone else.</p>
+
+<h3 id="other-parameters-to-vary"><span class="num">5.3</span>Other parameters to vary</h3>
+
+<ul>
+<li><i>Who gets asked first:</i> an agent could ask other agents and turn to HITL only when they refuse or are unsure, which may keep most of the time saved.</li>
+<li><i>How much the sets overlap:</i> changing the size of <i>C</i> relative to <i>U</i> would show how the cost of each rule depends on how much a team already shares.</li>
+</ul>
+
+<h2 id="references">References</h2>
+<ol class="refs">
+  <li id="ref-1">Elena Sofia Ruzzetti, Cornelius Emde, Sangdoo Yun, Seong Joon Oh, Martin Gubri. <a href="https://arxiv.org/html/2606.23217">MuPPET: A Benchmark for Contextual Privacy of LLM Assistants in Multi-Party Conversations</a>. arXiv:2606.23217, 2026.</li>
+  <li id="ref-2">Shu Yang, Shenzhe Zhu, Hao Zhu, José Ramón Enríquez, Di Wang, Alex Pentland, Michiel A. Bakker, Jiaxin Pei. <a href="https://arxiv.org/html/2604.08567">Multi-User Large Language Model Agents</a>. arXiv:2604.08567, 2026.</li>
+  <li id="ref-3">Prince Zizhuang Wang, Shuli Jiang. <a href="https://arxiv.org/html/2604.01487">AgentSocialBench: Evaluating Privacy Risks in Human-Centered Agentic Social Networks</a>. arXiv:2604.01487, 2026.</li>
+  <li id="ref-4">Shubham Gupta, Nazanin Mohammadi Sepahvand, Abhinav Kumar, Cem Subakan, Spandana Gella, Pierre-André Noël, Perouz Taslakian, Eugene Bagdasarian, Valentina Zantedeschi. <a href="https://arxiv.org/pdf/2607.05318">PiSAs: Benchmarking Contextual Integrity in Multi-User Agentic Systems</a>. arXiv:2607.05318, 2026.</li>
+  <li id="ref-5">Sahan Paliskara, Nattaput Namchittai, Jacqueline Tay, Avery Griffin, Andrew Lampinen. <a href="https://alignment.anthropic.com/2026/worse-together/">Worse together: How performance breaks down in multi-user multi-agent teams</a>. Anthropic Alignment Blog, 2026.</li>
+  <li id="ref-6">Peter Yong Zhong, Siyuan Chen, Ruiqi Wang, McKenna McCall, Ben L. Titzer, Heather Miller, Phillip B. Gibbons. <a href="https://arxiv.org/pdf/2502.08966">RTBAS: Defending LLM Agents Against Prompt Injection and Privacy Leakage</a>. arXiv:2502.08966, 2025.</li>
+  <li id="ref-7">Robin Staab, Tom Wollschläger, Vahab Mirrokni, Reza Shokri. <a href="https://arxiv.org/pdf/2610.40714">PrivacyFlow: Privacy in AI Agents through Information Flow Analysis and Consequence-Aware Risk Management</a>. arXiv:2610.40714, 2026.</li>
+  <li id="ref-8">Zihan Chen, Di Zhu, Lei Nico Zheng. <a href="https://arxiv.org/pdf/2612.36092">Who Is Watching Now, LLM or Human? How People Supervise AI Agents Once Approval Is Automated</a>. arXiv:2612.36092, 2026.</li>
+  <li id="ref-9">Haoran Yu, Lifei Liu, Xiaochong Jiang, Yuwen Jia, Su Wang, Pin Qian, Yihang Chen. <a href="https://arxiv.org/pdf/2606.22721">Habituation at the Gate: Rising Approval and Declining Scrutiny in Human Review of AI Agent Code</a>. arXiv:2606.22721, 2026.</li>
+  <li id="ref-10">Zhiping Zhang, Bingcan Guo, Tianshi Li. <a href="https://arxiv.org/html/2411.01344v3">Privacy Leakage Overshadowed by Views of AI: A Study on Human Oversight of Privacy in Language Model Agent</a>. arXiv:2411.01344, 2024.</li>
+</ol>
+<details class="bibtex"><summary>BibTeX</summary>
+<pre>@misc{read2026sharedroom,
+  author       = {Read, Robert},
+  title        = {When people and their AI agents share one room, what does privacy cost?},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Research proposal, readtech.ca},
+  url          = {https://readtech.ca/research/shared-room-privacy/}
+}</pre>
+</details>
+</main>
+
+<footer><div class="col"><span><a href="../">More research</a> · <a href="/#contact">Contact</a> · © 2026 Robert Read</span><button class="theme" type="button" hidden>Dark mode</button></div></footer>
+<script>
+(function(){
+  var root=document.documentElement,button=document.querySelector('.theme'),meta=document.querySelector('meta[name="theme-color"]');
+  function show(){
+    var dark=root.dataset.theme==='dark';
+    button.textContent=dark?'Light mode':'Dark mode';
+    meta.content=dark?'#000000':'#ffffff';
+  }
+  button.addEventListener('click',function(){
+    var next=root.dataset.theme==='dark'?'light':'dark';
+    root.dataset.theme=next;
+    try{localStorage.setItem('research-theme',next)}catch(e){}
+    show();
+  });
+  button.hidden=false;
+  show();
+})();
+</script>
+</body>
+</html>

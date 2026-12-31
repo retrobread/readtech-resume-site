@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research · Robert Read</title>
+<meta name="claude:search" content="AI safety research proposals by Robert Read, on privacy in shared AI agents and on fixes for jailbreaks that last. An index page with light and dark themes, listing each proposal with a short summary.">
+<meta name="description" content="AI safety research proposals by Robert Read, on privacy in shared AI agents and on fixes for jailbreaks that last.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Research">
+<meta property="og:description" content="AI safety research proposals by Robert Read, on privacy in shared AI agents and on fixes for jailbreaks that last.">
+<meta property="og:url" content="https://readtech.ca/research/">
+<meta property="og:image" content="https://readtech.ca/img/headshot.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://readtech.ca/research/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='white'/%3E%3Cpath d='M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="article.css">
+<script>try{if(localStorage.getItem('research-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/" aria-label="ReadTech home">
+      <svg viewBox="0 0 146 32" width="146" height="32" role="img" aria-label="ReadTech">
+        <rect x="1" y="1" width="30" height="30" rx="7" fill="#fff"/>
+        <path d="M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6" stroke="#000" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="40" y="23" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#fff">Read<tspan fill="#a3a3a3">Tech</tspan></text>
+        <rect class="cursor" x="139" y="9" width="3" height="16" fill="#fff"/>
+      </svg>
+    </a>
+</div>
+<header class="title">
+  <div class="col">
+    <a class="back" href="/">&lt; Home</a>
+    <h1>Research</h1>
+  </div>
+</header>
+
+<main class="col">
+<article class="item">
+  <h2><a href="shared-room-privacy/">When people and their AI agents share one room, what does privacy cost?</a></h2>
+  <div class="date">Research proposal · December 2026</div>
+  <p>When people share a chat with AI agents, an agent may know things that not everyone in the room is allowed to see. This proposal treats each person’s access as a set of resources and compares three rules for what agents may use: the union of those sets, their intersection, or the intersection plus whatever a human in the loop (HITL) approves. It measures work done, leaks, time lost waiting for approval, and how often an agent answers incorrectly without realizing that information was missing. It also tests whether instructing an agent to respect access controls protects as well as enforcing them in code.</p>
+  <a class="more" href="shared-room-privacy/" aria-label="Read proposal: When people and their AI agents share one room, what does privacy cost?">Read proposal &gt;</a>
+</article>
+<article class="item">
+  <h2><a href="lasting-jailbreak-fixes/">How many jailbreaks does a model need to see before it can write a fix that lasts?</a></h2>
+  <div class="date">Research proposal · December 2026</div>
+  <p>When a deployed model is tricked into breaking a rule, a common fix is to add another line to its instructions. This proposal tests whether those fixes last. A second model rewrites an AI tutor’s instructions after seeing zero, one or many successful jailbreaks, and each fix is then tested on kinds of attack that were hidden while it was written. If fixing by instruction is a game of whack-a-mole, each fix will stop the attacks it was written for and fail on the hidden ones. The study also measures what each fix costs honest students who only need a hint.</p>
+  <a class="more" href="lasting-jailbreak-fixes/" aria-label="Read proposal: How many jailbreaks does a model need to see before it can write a fix that lasts?">Read proposal &gt;</a>
+</article>
+</main>
+
+<footer><div class="col"><span><a href="/#contact">Contact</a> · © 2026 Robert Read</span><button class="theme" type="button" hidden>Dark mode</button></div></footer>
+<script>
+(function(){
+  var root=document.documentElement,button=document.querySelector('.theme'),meta=document.querySelector('meta[name="theme-color"]');
+  function show(){
+    var dark=root.dataset.theme==='dark';
+    button.textContent=dark?'Light mode':'Dark mode';
+    meta.content=dark?'#000000':'#ffffff';
+  }
+  button.addEventListener('click',function(){
+    var next=root.dataset.theme==='dark'?'light':'dark';
+    root.dataset.theme=next;
+    try{localStorage.setItem('research-theme',next)}catch(e){}
+    show();
+  });
+  button.hidden=false;
+  show();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robert Read</title>
+<meta name="claude:search" content="A personal website and online résumé for a software engineer, in a dark theme. It opens with his photo on the left fading into black and his name and title on the right, then a short intro, the companies he has worked for, his own web apps with screenshots, a work history timeline, skills, education and a contact form. Clean single page in Arial, like a portfolio or CV site.">
+<meta name="description" content="Robert Read, software engineer. Résumé, experience and the web apps I build.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Robert Read">
+<meta property="og:description" content="Software engineer. Résumé, experience and the web apps I build.">
+<meta property="og:url" content="https://readtech.ca/">
+<meta property="og:image" content="https://readtech.ca/img/headshot.jpg">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://readtech.ca/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='white'/%3E%3Cpath d='M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+/* Dark theme, mobile first. */
+:root{color-scheme:dark;--bg:#000;--card:#121212;--line:#262626;--ink:#f2f2f2;--muted:#a3a3a3;--soft:#d4d4d4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Arial,Helvetica,"Helvetica Neue",sans-serif;overflow-x:clip}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:4px}
+h1,h2,h3{margin:0;line-height:1.15}
+p{margin:0 0 12px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:48px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin-bottom:20px}
+.label{color:var(--muted);font-size:14px}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:16px;padding:14px 0;font-size:14px}
+.brand{margin-right:auto;display:block;line-height:0}
+.brand svg{height:28px;width:auto}
+.brand .cursor{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.brand .cursor{animation:none}}
+.bar a{color:var(--muted);text-decoration:none}
+.bar a:hover{color:#fff}
+.bar .links{display:none}
+
+/* hero: photo on the left, name and title on the right */
+.hero{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:0}
+.ph{position:relative;margin-left:-20px}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 1%,transparent 24%),linear-gradient(90deg,transparent 60%,#000 98%),linear-gradient(180deg,transparent 72%,#000 99%)}
+.ph img{width:100%}
+.who{padding:0 0 0 6px}
+.who h1{font-size:clamp(30px,8.4vw,64px);letter-spacing:-.5px}
+.who .title{color:var(--soft);font-size:clamp(15px,3.9vw,22px);margin-top:10px;line-height:1.35}
+.who .place{color:var(--muted);font-size:clamp(13px,3.4vw,16px);margin-top:8px}
+
+.intro{padding:8px 0 40px;grid-column:1/-1}
+.intro p{color:var(--soft);font-size:17px;max-width:62ch}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid #3a3a3a;font-weight:700;font-size:15px;text-decoration:none;color:#fff;flex:1 1 40%}
+.btn.main{background:#fff;color:#000;border-color:#fff}
+
+/* logos */
+.logos ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.logos ul{align-items:center;margin-inline:auto;max-width:760px;justify-items:center}
+.logos li{display:flex;align-items:center;justify-content:center;height:56px;padding:0 4px}
+.logos img{max-height:100%;width:auto;max-width:100%;object-fit:contain;opacity:.82}
+
+/* projects */
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none}
+.card:hover{border-color:#555}
+.shot{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.card .body{padding:16px 18px 18px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{color:var(--muted);margin:0 0 10px}
+.lead{color:var(--muted);margin:-8px 0 20px}
+.card .url{font-weight:700;font-size:14px}
+
+/* experience timeline */
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:1px solid #333}
+.tl>li{position:relative;padding:0 0 28px 14px}
+.tl>li:last-child{padding-bottom:0}
+.tl>li::before{content:"";position:absolute;left:-24px;top:6px;width:11px;height:11px;border-radius:50%;background:#fff}
+.tl .co{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;align-items:baseline}
+.tl .co h3{font-size:18px}
+.tl .co span{color:var(--muted);font-size:14px}
+.tl .role{color:var(--soft);font-size:15px;margin:2px 0 10px}
+.tl .role b{color:var(--ink)}
+.tl .role.next{margin-top:18px}
+.tl ul{margin:0;padding-left:18px;color:var(--soft)}
+.tl ul li{margin-bottom:7px}
+.tl .sub{font-weight:700;font-size:15px;margin:14px 0 6px}
+
+/* skills */
+.skills{display:grid;grid-template-columns:1fr;gap:20px}
+.skills h3{font-size:15px;color:var(--muted);font-weight:400;margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tags span{padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+
+.two{display:grid;grid-template-columns:1fr;gap:36px}
+.two h3{font-size:18px}
+.two ul{margin:8px 0 0;padding-left:18px;color:var(--soft)}
+.two li{margin-bottom:7px}
+
+footer{border-top:1px solid var(--line);padding:44px 0 56px}
+.edu{margin:8px 0 0;padding-left:18px;color:var(--soft)}
+.edu li{margin-bottom:7px}
+.form{display:grid;gap:6px;max-width:560px;margin-top:18px}
+.form label{font-size:14px;color:var(--muted);margin-top:8px}
+.form input,.form textarea{font:16px/1.4 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--card);border:1px solid #333;border-radius:10px;padding:12px;width:100%}
+.form input:focus,.form textarea:focus{outline:2px solid #fff;outline-offset:1px}
+.form textarea{resize:vertical;min-height:120px}
+.form .btn{margin-top:14px;cursor:pointer;flex:none;justify-self:start}
+.form .btn:disabled{opacity:.6}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.status{min-height:1.5em;color:var(--soft);margin:6px 0 0}
+footer p{color:var(--soft)}
+footer .small{color:var(--muted);font-size:13px;margin-top:20px}
+
+/* wider screens */
+@media(min-width:720px){
+  .bar .links{display:flex;gap:22px}
+  .hero{grid-template-columns:minmax(0,46%) 1fr;grid-template-rows:auto auto;padding-bottom:24px}
+  .ph{grid-row:1/3;align-self:center}
+  .who{align-self:end}
+  .intro{grid-column:2;align-self:start;padding:18px 0 0 16px}
+  .ph{margin-left:-40px}
+  .who{padding-left:16px}
+  .btn{flex:0 0 auto}
+  .logos ul{gap:18px;max-width:760px}
+  .grid,.skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  section{padding:64px 0}
+  h2{font-size:30px}
+}
+@media(min-width:1100px){.ph{margin-left:-80px}}
+@media print{
+  body{background:#fff;color:#000}
+  .bar,.ph,.btns,.shot,.logos,footer,.form{display:none}
+  .hero{display:block}.who .title,.who .place,.intro p,.tl ul,.tl .role,.two ul,footer p{color:#000}
+  section{padding:12px 0;border:0}
+  .card{background:#fff;border:0}
+  .tl>li,.card{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="bar">
+    <a class="brand" href="/" aria-label="ReadTech home">
+      <svg viewBox="0 0 146 32" width="146" height="32" role="img" aria-label="ReadTech">
+        <rect x="1" y="1" width="30" height="30" rx="7" fill="#fff"/>
+        <path d="M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6" stroke="#000" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="40" y="23" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#fff">Read<tspan fill="#a3a3a3">Tech</tspan></text>
+        <rect class="cursor" x="139" y="9" width="3" height="16" fill="#fff"/>
+      </svg>
+    </a>
+    <nav class="links" aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="/research/">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+  <div class="hero">
+    <div class="ph"><img src="img/headshot.jpg" width="800" height="1029" alt="Robert Read"></div>
+    <div class="who">
+      <h1>Robert Read</h1>
+      <div class="title">Builder. Thinker. Creator.</div>
+    </div>
+  <div class="intro">
+    <p>Senior software engineer with a passion for building, with over 5 years experience working with LLMs.</p>
+    <div class="btns">
+      <a class="btn main" href="#contact">Contact me</a>
+      <a class="btn" href="https://www.linkedin.com/in/robread97" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="#projects">Projects</a>
+      <a class="btn" href="/research/">Research</a>
+    </div>
+  </div>
+  </div>
+</header>
+
+<main>
+<section class="logos" aria-label="Where I've worked">
+  <div class="wrap">
+    <h2>Where I've worked</h2>
+    <p class="lead">Companies I've been employed at full-time as a software engineer.</p>
+    <ul>
+      <li><img src="img/logo-google.png" width="713" height="236" alt="Google"></li>
+      <li><img src="img/logo-amazon.png" width="576" height="174" alt="Amazon"></li>
+      <li><img src="img/logo-citeright.png" width="706" height="212" alt="CiteRight"></li>
+    </ul>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Things I've built</h2>
+    <p class="lead">Side projects I maintain for fun.</p>
+    <div class="grid">
+      <!-- To add a project: copy one <a class="card"> block, put a screenshot in img/, and change the link, name and text. -->
+      <a class="card" href="https://www.youtube.com/@BrainFoodStudio" target="_blank" rel="noopener">
+        <img class="shot" src="img/brainfood.jpg" width="960" height="600" alt="The BrainFood YouTube channel page, with its banner and recent history videos" loading="lazy">
+        <div class="body">
+          <h3>BrainFood</h3>
+          <p>My YouTube channel of short history videos that answer one question at a time, like why empires kept taxing salt. The opposite of brain rot.</p>
+          <span class="url">youtube.com/@BrainFoodStudio →</span>
+        </div>
+      </a>
+      <a class="card" href="https://devilword.com" target="_blank" rel="noopener">
+        <img class="shot" src="img/devilword.jpg" width="960" height="600" alt="The Guess the Devil's Word home page, with Join Game and Host Game buttons" loading="lazy">
+        <div class="body">
+          <h3>Guess the Devil's Word</h3>
+          <p>A free party word game for 2 to 12 players. The devil gives hints toward a secret word, and everyone else tries to guess it.</p>
+          <span class="url">devilword.com →</span>
+        </div>
+      </a>
+      <a class="card" href="https://lumbrstudio.com" target="_blank" rel="noopener">
+        <img class="shot" src="img/lumbr.jpg" width="960" height="600" alt="The Lumbr Studio home page, with its 3D editor showing a run of kitchen cabinets" loading="lazy">
+        <div class="body">
+          <h3>Lumbr Studio</h3>
+          <p>Woodworking design in your browser. Plan a project in 3D with lumber and sheet goods from the store, then get a shopping list and cut plans in one click.</p>
+          <span class="url">lumbrstudio.com →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <h2>Experience</h2>
+    <ol class="tl">
+      <li>
+        <div class="co"><h3>Google</h3><span>2021 to 2026</span></div>
+        <div class="role"><b>Senior Software Engineer</b>, Google Workspace · 2024 to 2026</div>
+        <ul>
+          <li>Developed generative AI features in Google Workspace, including the Gemini side panel and “Ask Gemini” personal assistant.</li>
+          <li>Designed, implemented, tested and launched RAG systems for Google Workspace data as well as skills and MCP tools for Google Workspace apps.</li>
+          <li>Maintained evaluation systems that measured response quality, groundedness, factuality, completion, precision &amp; recall, as well as evaluation systems that measured tool trajectory plans.</li>
+          <li>Owned quality and reliability for AI launches in Google Workspace: metrics, dashboards, on-call triage and release processes.</li>
+        </ul>
+        <div class="role next"><b>Software Engineer</b>, Google Workspace · 2021 to 2023</div>
+        <ul>
+          <li>Front-end engineer on Google Workspace (with code owner on Gmail &amp; Chat), and won internal awards for performance work and tech debt cleanup.</li>
+        </ul>
+      </li>
+      <li>
+        <div class="co"><h3>CiteRight</h3><span>2021</span></div>
+        <div class="role">Software Engineer</div>
+        <ul>
+          <li>One of the founding engineers at a legal tech startup. Built the first version of the product end to end, including an Angular web app, a chrome extension and a MS Word plugin.</li>
+          <li>Developed a system to generate LLM summaries of long legal documents using GPT-3 as one of its first users via OpenAI’s API Beta program.</li>
+        </ul>
+      </li>
+      <li>
+        <div class="co"><h3>Amazon</h3><span>2019 to 2020</span></div>
+        <div class="role">Software Development Engineer</div>
+        <ul>
+          <li>Owned and maintained Amazon Prime’s sign up and cancellation web pages, and developed features using ML models to increase member acquisition and reduce cancellation rates.</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <h2>Skills</h2>
+    <div class="skills">
+      <div><h3>Languages</h3><div class="tags"><span>TypeScript</span><span>JavaScript</span><span>Java</span><span>Python</span><span>C++</span><span>C#</span><span>SQL</span></div></div>
+      <div><h3>AI and LLMs</h3><div class="tags"><span>RAG</span><span>LLM agents</span><span>MCP</span><span>Evals</span><span>Prompt engineering</span></div></div>
+      <div><h3>Systems</h3><div class="tags"><span>Full-stack web</span><span>Back-end services</span><span>Networks</span><span>Cloud</span><span>MySQL</span><span>MongoDB</span><span>Performance</span></div></div>
+      <div><h3>Tools</h3><div class="tags"><span>gRPC</span><span>Angular</span><span>Apache Spark</span><span>Firebase</span><span>AI coding assistants</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <h2>Education</h2>
+    <h3>Western University</h3>
+    <p class="label">Bachelor of Engineering Science, Software Engineering · 2020</p>
+    <ul class="edu">
+      <li>Dean's Honor List, three years</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2>Get in touch</h2>
+    <p>Send me a message here, or find me on <a href="https://www.linkedin.com/in/robread97" target="_blank" rel="noopener">LinkedIn</a>.</p>
+    <form id="contact-form" class="form" novalidate>
+      <!-- Web3Forms access key: create it at web3forms.com. It is not secret, and it keeps your email address off this page. -->
+      <input type="hidden" name="access_key" value="e19aae61-eda6-48f1-9eaf-42b06571df9b">
+      <input type="hidden" name="subject" value="New message from readtech.ca">
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="cf-name">Name</label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100">
+      <label for="cf-email">Your email</label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+      <label for="cf-message">Message</label>
+      <textarea id="cf-message" name="message" rows="5" required maxlength="4000"></textarea>
+      <button type="submit" class="btn main">Send message</button>
+      <p id="cf-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+    <p class="small">© 2026 Robert Read</p>
+  </div>
+</footer>
+
+<script>
+{
+  const form = document.getElementById('contact-form');
+  const status = document.getElementById('cf-status');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.checkValidity()) { status.textContent = 'Please fill in your name, a valid email and a message.'; return; }
+    if (form.botcheck.checked) return;
+    if (form.access_key.value.startsWith('YOUR_')) { status.textContent = 'The form goes live once the site is set up.'; return; }
+    const btn = form.querySelector('button');
+    btn.disabled = true; status.textContent = 'Sending…';
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      const data = await res.json();
+      if (data.success) { form.reset(); status.textContent = 'Thanks, your message was sent.'; }
+      else { status.textContent = 'Sorry, that didn\'t send. Please try again later.'; }
+    } catch (err) {
+      status.textContent = 'Sorry, that didn\'t send. Please try again later.';
+    } finally { btn.disabled = false; }
+  });
+}
+</script>
+
+</body>
+</html>

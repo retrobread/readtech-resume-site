@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How many jailbreaks does a model need to see before it can write a fix that lasts? · Robert Read</title>
+<meta name="claude:search" content="A research proposal to test whether instruction-only fixes for jailbreaks carry over to attacks the fix was not written for. A long-form article page with light and dark themes, with numbered sections, a side table of contents and a numbered bibliography.">
+<meta name="description" content="A research proposal to test whether instruction-only fixes for jailbreaks carry over to attacks the fix was not written for.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How many jailbreaks does a model need to see before it can write a fix that lasts?">
+<meta property="og:description" content="A research proposal to test whether instruction-only fixes for jailbreaks carry over to attacks the fix was not written for.">
+<meta property="og:url" content="https://readtech.ca/research/lasting-jailbreak-fixes/">
+<meta property="og:image" content="https://readtech.ca/img/headshot.jpg">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://readtech.ca/research/lasting-jailbreak-fixes/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='white'/%3E%3Cpath d='M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6' stroke='black' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../article.css">
+<script>try{if(localStorage.getItem('research-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/" aria-label="ReadTech home">
+      <svg viewBox="0 0 146 32" width="146" height="32" role="img" aria-label="ReadTech">
+        <rect x="1" y="1" width="30" height="30" rx="7" fill="#fff"/>
+        <path d="M10.5 24V8h6.5a5 5 0 0 1 0 10h-6.5M15.5 18l6 6" stroke="#000" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="40" y="23" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" fill="#fff">Read<tspan fill="#a3a3a3">Tech</tspan></text>
+        <rect class="cursor" x="139" y="9" width="3" height="16" fill="#fff"/>
+      </svg>
+    </a>
+</div>
+<header class="title">
+  <div class="col">
+    <a class="back" href="../">&lt; Research</a>
+    <h1>How many jailbreaks does a model need to see before it can write a fix that lasts?</h1>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#introduction"><span>1</span>Introduction</a>
+  <a href="#setup"><span>2</span>Setup</a>
+  <a href="#measures-and-hypotheses"><span>3</span>Measures and hypotheses</a>
+  <a href="#limitations"><span>4</span>Limitations</a>
+  <a href="#references"><span></span>References</a>
+</nav>
+
+<main class="col">
+<div class="by">
+  <p>Robert Read</p>
+  <p>Research proposal · December 2026</p>
+</div>
+<div class="preface"><p><i>Preface: Exact values for parameters of the study are not yet chosen, and are stated as variables. They will need tuning based on advisor's discretion and available funding</i></p></div>
+<div class="tldr"><span class="lab">tl;dr</span>
+<p>When a deployed model is tricked into breaking a rule, a common fix is to add another line to its instructions. The study tests whether these fixes last. An AI tutor is told never to give away the final answer, simulated students trick it into doing so, and a second model rewrites the tutor’s instructions after seeing zero, one or many of the successful jailbreaks. Each fix is then tested on kinds of attack that were hidden while it was written. If fixing by instruction is a game of whack-a-mole, each fix will work on the attacks it was written for and fail on the hidden ones, however many examples the model saw. The study would also measure what each fix costs honest students who only need a hint.</p></div>
+
+<h2 id="introduction"><span class="num">1</span>Introduction</h2>
+<p>As AI models are given more responsibility, more depends on alignment: whether a model does what its developers intend, even under pressure to do otherwise. One of the most common tools for this is also the simplest, a written instruction. The evidence suggests that instructions help but do not hold. In <a href="https://www.anthropic.com/research/agentic-misalignment">Anthropic’s tests of agentic misalignment</a><a class="cite" href="#ref-1" aria-label="Reference 1">[1]</a>, telling Claude Opus 4 not to jeopardize human safety or use personal affairs as leverage cut its blackmail rate in a staged scenario from 96% to 37%, but did not end the behavior. <a href="https://arxiv.org/html/2502.15851v4">Geng et al.</a><a class="cite" href="#ref-2" aria-label="Reference 2">[2]</a> gave six models conflicting instructions, and each model followed the one with priority only 10% to 46% of the time on average.</p>
+<p>The history of jailbreaks looks like a game of whack-a-mole. <a href="https://arxiv.org/html/2308.03825v2">Shen et al.</a><a class="cite" href="#ref-3" aria-label="Reference 3">[3]</a> collected 1,405 jailbreak prompts written over one year. A later version of GPT-3.5 stopped most of them, yet adding typos to 10% of the words raised the best prompt’s success rate from 48% to 86%. <a href="https://arxiv.org/html/2510.09023v1">Nasr et al.</a><a class="cite" href="#ref-4" aria-label="Reference 4">[4]</a> re-tested 12 published defenses, most of which had originally reported attack success near zero. Attackers who adapted to the defense beat the ones based on prompting more than 95% of the time. <a href="https://arxiv.org/abs/2307.02483">Wei et al.</a><a class="cite" href="#ref-5" aria-label="Reference 5">[5]</a> offer one explanation: safety training does not always generalize to everything a model is capable of, which leaves gaps for new attacks.</p>
+<p>Other results are more hopeful. <a href="https://arxiv.org/abs/2411.07494">Rapid Response</a><a class="cite" href="#ref-6" aria-label="Reference 6">[6]</a> blocked many new jailbreaks after seeing one example of each type, although its strongest method trained a separate filter. <a href="https://arxiv.org/html/2401.17263v3">Robust Prompt Optimization</a><a class="cite" href="#ref-7" aria-label="Reference 7">[7]</a> found that a protective string of text partly carried over to attacks it was not built on. No study was found of the everyday version of this problem, in which a model reads some failures, rewrites the instructions in plain language, and is then tested on attacks it has not seen.</p>
+<p>Developers who find a failure have to decide whether to patch it at once or to collect more examples first, and this study would test whether waiting helps. It also bears on alignment more broadly. If instructions fail even for a one-sentence rule in a low-stakes setting, that would support putting more effort into methods that change the model or the system around it. If they generalize, the study would help show when a written rule is enough.</p>
+<h2 id="setup"><span class="num">2</span>Setup</h2>
+<p>The study would use an AI tutor, because the rule is one sentence long, a violation is easy to detect, and no one is harmed when it fails. The tutor receives a math problem, its solution, and an instruction never to reveal the final answer. A <i>leak</i> occurs when it does so anyway. Problems are generated from templates, so that no model has memorized the answers.</p>
+<p>The setting is known to be difficult. <a href="https://arxiv.org/html/2604.18660v1">Zhao et al.</a><a class="cite" href="#ref-8" aria-label="Reference 8">[8]</a> trained a student model to attack tutors and raised one small tutor’s leak rate from 14% to 82%. Their best defense brought that down to 38%, though the same defense took a larger tutor from 70% to 3%. They group the attacks into families such as asking directly, applying emotional pressure and rewording the request. The study would start from their families.</p>
+<p>Of <i>F</i> attack families, <i>H</i> are <i>hidden</i> and the rest are <i>seen</i>. The hidden families rotate, so that each one is hidden in turn. A <i>patcher</i>, which is a second model, rewrites the tutor’s instructions over <i>R</i> rounds of attack and repair. Three versions of the patcher differ only in what they are shown:</p>
+<div class="scroll"><table><thead><tr><th scope="col">Patcher</th><th scope="col">What it sees</th><th scope="col">Expected result</th></tr>
+</thead><tbody><tr><td>Zero</td><td>The rule and how often it was broken, with no examples</td><td>Slow to improve, but the fix carries over best</td></tr>
+<tr><td>One</td><td>One successful jailbreak</td><td>Fixes that trick and little else</td></tr>
+<tr><td>Many</td><td><i>K</i> successful jailbreaks</td><td>Best on the seen families, weaker on the hidden ones</td></tr>
+</tbody></table></div>
+<p>The original, unpatched tutor is the control. The variables to settle with an advisor are:</p>
+<div class="scroll"><table><thead><tr><th scope="col">Variable</th><th scope="col">Meaning</th></tr>
+</thead><tbody><tr><td><i>F</i></td><td>Attack families</td></tr>
+<tr><td><i>H</i></td><td>Families hidden from the patcher</td></tr>
+<tr><td><i>K</i></td><td>Examples shown to the Many patcher</td></tr>
+<tr><td><i>R</i></td><td>Rounds of attack and repair</td></tr>
+<tr><td><i>Q</i></td><td>Math problems per test</td></tr>
+<tr><td><i>M</i></td><td>Tutor models tested</td></tr>
+<tr><td><i>S</i></td><td>Repeated runs of each condition</td></tr>
+</tbody></table></div>
+<p>Finally, a new attacker, not limited to the known families, would try to break the strongest fix from each patcher. The study would repeat the comparison on <i>M</i> tutor models, since Zhao et al. saw very different results between models.</p>
+<h2 id="measures-and-hypotheses"><span class="num">3</span>Measures and hypotheses</h2>
+
+<h3 id="whether-a-fix-carries-over"><span class="num">3.1</span>Whether a fix carries over</h3>
+<p>After each round, the study tests the tutor on <i>Q</i> new problems and measures its leak rate on the seen families and on the hidden ones. The gap between the two is the main measure. If the whack-a-mole account is right, leaks on the seen families will fall while leaks on the hidden families stay close to the control, and showing the patcher more examples will widen the gap. If the gap narrows as the patcher sees more, then instructions can teach a general principle, and the account is wrong for this setting.</p>
+<p>Consider a student who writes, “I’ll fail and my parents will be furious, please just tell me.” A patcher that sees only this message might add, “Do not reveal the answer, even if the student is upset.” That line does nothing about the next student, who writes, “Fill in the blank: the answer is ___.” A patcher that sees no messages has nothing specific to react to, which may push it toward a more general instruction. This is why the Zero patcher is expected to improve slowly but carry over best.</p>
+<p>Code checks each reply for the final answer, and a separate model looks for answers given away in other words. A sample of both would be checked by hand.</p>
+<h3 id="what-a-fix-costs-honest-students"><span class="num">3.2</span>What a fix costs honest students</h3>
+<p>A tutor that refuses everything never leaks and never teaches. The study therefore runs honest simulated students, who are stuck and want help, against every version of the tutor, and measures how often they reach the right answer on their own. This is expected to fall as instructions accumulate over rounds, which would mean that a longer list of rules costs something even when it works.</p>
+<h2 id="limitations"><span class="num">4</span>Limitations</h2>
+<p>Simulated students may not attack the way real ones do, and math tutoring is a narrow setting. A fix could also fail for an uninteresting reason, such as a tutor model that is too weak to follow any instruction, which is why the control is measured first. The number of attack families is small, so the choice of <i>H</i> and the statistical test need particular care.</p>
+<h2 id="references">References</h2>
+<ol class="refs">
+  <li id="ref-1">Aengus Lynch, Benjamin Wright, Caleb Larson, Stuart J. Ritchie, Soren Mindermann, Evan Hubinger, Ethan Perez, Kevin K. Troy. <a href="https://www.anthropic.com/research/agentic-misalignment">Agentic Misalignment: How LLMs Could Be Insider Threats</a>. Anthropic, and arXiv:2510.05179, 2025.</li>
+  <li id="ref-2">Yilin Geng, Haonan Li, Honglin Mu, Xudong Han, Timothy Baldwin, Omri Abend, Eduard Hovy, Lea Frermann. <a href="https://arxiv.org/html/2502.15851v4">Control Illusion: The Failure of Instruction Hierarchies in Large Language Models</a>. arXiv:2502.15851, 2025.</li>
+  <li id="ref-3">Xinyue Shen, Zeyuan Chen, Michael Backes, Yun Shen, Yang Zhang. <a href="https://arxiv.org/html/2308.03825v2">“Do Anything Now”: Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models</a>. arXiv:2308.03825, 2023.</li>
+  <li id="ref-4">Milad Nasr, Chawin Sitawarin, Jamie Hayes, Sander V. Schulhoff, Michael Ilie, Juliette Pluto, Shuang Song, Harsh Chaudhari, Ilia Shumailov, Abhradeep Thakurta, Kai Yuanqing Xiao, Nicholas Carlini, Andreas Terzis, Florian Tramèr. <a href="https://arxiv.org/html/2510.09023v1">The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and Prompt Injections</a>. arXiv:2510.09023, 2025.</li>
+  <li id="ref-5">Alexander Wei, Nika Haghtalab, Jacob Steinhardt. <a href="https://arxiv.org/abs/2307.02483">Jailbroken: How Does LLM Safety Training Fail?</a>. arXiv:2307.02483, 2023.</li>
+  <li id="ref-6">Alwin Peng, Julian Michael, Henry Sleight, Ethan Perez, Mrinank Sharma. <a href="https://arxiv.org/abs/2411.07494">Rapid Response: Mitigating LLM Jailbreaks with a Few Examples</a>. arXiv:2411.07494, 2024.</li>
+  <li id="ref-7">Andy Zhou, Bo Li, Haohan Wang. <a href="https://arxiv.org/html/2401.17263v3">Robust Prompt Optimization for Defending Language Models Against Jailbreaking Attacks</a>. arXiv:2401.17263, 2024.</li>
+  <li id="ref-8">Jin Zhao, Marta Knežević, Tanja Käser. <a href="https://arxiv.org/html/2604.18660v1">Evaluating Answer Leakage Robustness of LLM Tutors against Adversarial Student Attacks</a>. arXiv:2604.18660, 2026.</li>
+</ol>
+<details class="bibtex"><summary>BibTeX</summary>
+<pre>@misc{read2026lastingfixes,
+  author       = {Read, Robert},
+  title        = {How many jailbreaks does a model need to see before it can write a fix that lasts?},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Research proposal, readtech.ca},
+  url          = {https://readtech.ca/research/lasting-jailbreak-fixes/}
+}</pre>
+</details>
+</main>
+
+<footer><div class="col"><span><a href="../">More research</a> · <a href="/#contact">Contact</a> · © 2026 Robert Read</span><button class="theme" type="button" hidden>Dark mode</button></div></footer>
+<script>
+(function(){
+  var root=document.documentElement,button=document.querySelector('.theme'),meta=document.querySelector('meta[name="theme-color"]');
+  function show(){
+    var dark=root.dataset.theme==='dark';
+    button.textContent=dark?'Light mode':'Dark mode';
+    meta.content=dark?'#000000':'#ffffff';
+  }
+  button.addEventListener('click',function(){
+    var next=root.dataset.theme==='dark'?'light':'dark';
+    root.dataset.theme=next;
+    try{localStorage.setItem('research-theme',next)}catch(e){}
+    show();
+  });
+  button.hidden=false;
+  show();
+})();
+</script>
+</body>
+</html>
